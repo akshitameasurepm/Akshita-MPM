@@ -1,0 +1,128 @@
+import React, { useEffect, useRef } from "react";
+
+type FilterCondition = "starts" | "contains";
+
+type FilterPopup = {
+  column: string;
+  anchorRect: DOMRect | null;
+};
+
+type ColumnFilterPopupProps = {
+  filterPopup: FilterPopup | null;
+  filterCondition: FilterCondition;
+  setFilterCondition: (value: FilterCondition) => void;
+  filterInput: string;
+  setFilterInput: (value: string) => void;
+  onApply: () => void;
+  onClear: (column: string) => void;
+  onClose: () => void;
+};
+
+/**
+ * ColumnFilterPopup
+ * Floating popup for per-column filtering (contains / starts with).
+ * Positioned relative to the clicked filter icon via anchorRect.
+ */
+const ColumnFilterPopup: React.FC<ColumnFilterPopupProps> = ({
+  filterPopup,
+  filterCondition,
+  setFilterCondition,
+  filterInput,
+  setFilterInput,
+  onApply,
+  onClear,
+  onClose,
+}) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  // Close on outside click
+  useEffect(() => {
+    if (!filterPopup) return;
+
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [filterPopup, onClose]);
+
+  if (!filterPopup) return null;
+
+  // Position below the anchor icon
+  const { anchorRect } = filterPopup;
+
+  const style: React.CSSProperties = {
+    position: "fixed",
+    top: anchorRect ? anchorRect.bottom + 4 : 100,
+    left: anchorRect ? anchorRect.left : 200,
+    zIndex: 9999,
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") onApply();
+    if (e.key === "Escape") onClose();
+  };
+
+  return (
+    <div
+      id="columnFilterPopup"
+      className="column-filter-popup"
+      style={style}
+      ref={ref}
+    >
+      <div className="filter-header">Show items with value that:</div>
+
+      <div className="filter-body">
+        <div className="custom-select-box">
+          <select
+            id="filterCondition"
+            value={filterCondition}
+            onChange={(e) =>
+              setFilterCondition(e.target.value as FilterCondition)
+            }
+          >
+            <option value="starts">Starts with</option>
+            <option value="contains">Contains</option>
+          </select>
+        </div>
+
+        <input
+          type="text"
+          id="filterInput"
+          className="filter-input"
+          placeholder="Type to filter..."
+          value={filterInput}
+          onChange={(e) => setFilterInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          autoFocus
+        />
+
+        <div className="column-filter-actions">
+          <button
+            id="applyFilterBtn"
+            className="btn btn-primary"
+            onClick={onApply}
+          >
+            Filter
+          </button>
+
+          <button
+            id="clearFilterBtn"
+            className="btn btn-outline"
+            onClick={() => {
+              onClear(filterPopup.column);
+              onClose();
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ColumnFilterPopup;

@@ -1,0 +1,18 @@
+.layout {
+  display: flex;
+  height: calc(100vh - 70px);
+}
+
+
+/* Main content */
+.content-wrapper {
+  padding: 14px 20px;
+  background-color: #f8fafc;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .content-wrapper {
+    padding: 20px;
+  }
+}
