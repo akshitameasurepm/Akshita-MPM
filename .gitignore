@@ -1,26 +1,11 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# production
-/build
-
-# misc
-.DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+/backend/services/PatientService.API/obj
+/backend/services/PatientService.Application/obj
+/backend/services/PatientService.Domain/obj
+/backend/services/PatientService.Infrastructure/obj
 
 
 # Visual Studio
@@ -36,17 +21,29 @@ obj/
 *.userosscache
 *.sln.docstates
 
-# .NET
-*.dll
-*.exe
+# Rider / VS Code (optional)
+.idea/
+.vscode/
 
 # Logs
 *.log
 
 # OS files
-Thumbs.db
 .DS_Store
+Thumbs.db
 
-# VS Code / Rider
-.vscode/
-.idea/
+
+# React
+frontend/node_modules
+frontend/build
+
+# .NET
+**/bin/
+**/obj/
+**/.vs/
+
+# VS
+.vs/
+
+# Logs
+*.log
