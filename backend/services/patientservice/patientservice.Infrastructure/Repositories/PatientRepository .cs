@@ -26,7 +26,7 @@ namespace patientservice.Infrastructure.Repositories
             var patients = new List<PatientCustomDto>();
 
             await using var connection = new SqlConnection(_connectionString);
-            await using var command = new SqlCommand("GetAllClientGridData", connection)
+            await using var command = new SqlCommand("GetAllClientGridData_v1", connection)
             {
                 CommandType = CommandType.StoredProcedure,
                 CommandTimeout = 30
@@ -39,7 +39,8 @@ namespace patientservice.Infrastructure.Repositories
             command.Parameters.Add("@ZoneIds", SqlDbType.NVarChar, 4000).Value = request.ZoneIds ?? (object)DBNull.Value;
             command.Parameters.Add("@EmployeeId", SqlDbType.Int).Value = request.EmployeeId;
             command.Parameters.Add("@TeamOnly", SqlDbType.Bit).Value = request.TeamOnly;
-
+            command.Parameters.Add("@PageSize", SqlDbType.Int).Value = request.PageSize;
+            command.Parameters.Add("@PageNumber", SqlDbType.Int).Value = request.PageNumber;
             await connection.OpenAsync(cancellationToken);
 
             _logger.LogInformation("Executing GetAllClientGridData for SiteId: {SiteId}", request.SiteId);
