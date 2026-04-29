@@ -1,4 +1,4 @@
-const BASE_URL = "https://localhost:5199/api"; // ← your .NET API URL
+const BASE_URL = "https://localhost:7063/api"; // ← your .NET API URL
 
 export async function request<T>(
   endpoint: string,
