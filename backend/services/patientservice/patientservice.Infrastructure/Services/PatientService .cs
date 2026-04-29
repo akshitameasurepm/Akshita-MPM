@@ -1,28 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
 using patientservice.Application.DTOs;
 using patientservice.Application.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace patientservice.Infrastructure.Services
 {
-    //public class PatientService : IPatientService
-    //{
-    //    private readonly IPatientRepository _repository;
-
-    //    public PatientService(IPatientRepository repository)
-    //    {
-    //        _repository = repository;
-    //    }
-
-    //    public async Task<List<PatientCustomDto>> GetAllPatientByCustomData(PatientRequest request)
-    //    {
-    //        return await _repository.GetAllPatientByCustomData(request);
-    //    }
-    //}
-
-
     public class PatientService : IPatientService
     {
         private readonly IPatientRepository _repository;

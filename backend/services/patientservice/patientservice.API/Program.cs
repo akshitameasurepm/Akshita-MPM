@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.SqlServer.Management.Smo.Wmi;
 using patientservice.Application.Interfaces;
 using patientservice.Infrastructure.Persistence;
 using patientservice.Infrastructure.Repositories;

@@ -1,8 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
 using securityservice.Application.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace securityservice.Infrastructure.Services
 {

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace patientservice.Application.DTOs
 {
     public class PatientCustomDto
@@ -38,7 +35,6 @@ namespace patientservice.Application.DTOs
         }
         public string Color { get; set; } = string.Empty;
         public bool TeamOnly { get; set; }
-
         public string PatientZoneList { get; set; } = string.Empty;
         public string FundingSourceNameList { get; set; } = string.Empty;
         public string FuSourceNameList { get; set; } = string.Empty;

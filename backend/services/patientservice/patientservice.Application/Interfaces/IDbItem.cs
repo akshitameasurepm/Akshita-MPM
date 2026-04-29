@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace patientservice.Application.Interfaces
+﻿namespace patientservice.Application.Interfaces
 {
     public interface IDbItem
     {

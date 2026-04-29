@@ -1,63 +1,13 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Microsoft.SqlServer.Management.Smo;
 using patientservice.Application.DTOs;
 using patientservice.Application.Interfaces;
-using patientservice.Infrastructure.Helpers;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Text;
 
 namespace patientservice.Infrastructure.Repositories
 {
-    //public class PatientRepository : IPatientRepository
-    //{
-    //    private readonly string? _connectionString;
-
-    //    public PatientRepository(IConfiguration configuration)
-    //    {
-    //        _connectionString = configuration.GetConnectionString("MPM");
-    //    }
-
-
-    //    public async Task<List<PatientCustomDto>> GetAllPatientByCustomData(PatientRequest request)
-    //    {
-    //        List<PatientCustomDto> client = new List<PatientCustomDto>();
-    //        DataTable dt = new DataTable();
-    //        await Task.Run(() =>
-    //        {
-    //            using (SqlConnection sqlConn = new SqlConnection(_connectionString))
-    //            {
-    //                using (SqlCommand sqlCmd = new SqlCommand("GetAllClientGridData", sqlConn))
-    //                {
-    //                    sqlConn.Open();
-    //                    sqlCmd.CommandType = CommandType.StoredProcedure;
-    //                    sqlCmd.Parameters.AddWithValue("@SiteId", request.SiteId);
-    //                    sqlCmd.Parameters.AddWithValue("@NonBillable", request.IsInternalClient);
-    //                    sqlCmd.Parameters.AddWithValue("@StatusId", request.StatusId);
-    //                    sqlCmd.Parameters.AddWithValue("@ZoneIds", request.ZoneIds);
-    //                    sqlCmd.Parameters.AddWithValue("@EmployeeId", request.EmployeeId);
-    //                    sqlCmd.Parameters.AddWithValue("@TeamOnly", request.TeamOnly);
-    //                    using (SqlDataAdapter sqlAdapter = new SqlDataAdapter(sqlCmd))
-    //                    {
-    //                        sqlAdapter.Fill(dt);
-    //                    }
-    //                }
-    //            }
-    //        });
-    //        if (dt != null && dt.Rows.Count > 0)
-    //        {
-    //            client = dt.ToList<PatientCustomDto>();
-    //        }
-    //        return client;
-    //    }
-    //}
-
-
-
     public class PatientRepository : IPatientRepository
     {
         private readonly string? _connectionString;
