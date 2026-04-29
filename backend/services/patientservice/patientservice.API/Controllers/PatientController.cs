@@ -30,5 +30,20 @@ namespace patientservice.API.Controllers
             var result = await _service.GetAllPatients(request, cancellationToken);
             return Ok(result);
         }
+
+
+
+        [HttpPost("CreatePatient")]
+        [ProducesResponseType(typeof(PatientDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<PatientDto>> CreatePatient([FromBody] PatientDto request,CancellationToken cancellationToken = default)
+        {
+            _logger.LogInformation("Saving patient: {@Request}", request);
+            if (request == null)
+                return BadRequest("Invalid request");
+            var result = await _service.CreatePatient(request, cancellationToken);
+            return Ok(result);
+        }
     }
 }

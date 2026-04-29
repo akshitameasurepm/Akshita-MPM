@@ -25,5 +25,16 @@ namespace patientservice.Infrastructure.Services
             _logger.LogInformation("Found {Count} patients", result.Count);
             return result;
         }
+
+
+        public async Task<PatientDto> CreatePatient(
+            PatientDto request,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);  // .NET 6+
+            _logger.LogInformation("create patients with request: {@Request}", request);
+            var result = await _repository.CreatePatient(request, cancellationToken);
+            return result;
+        }
     }
 }
