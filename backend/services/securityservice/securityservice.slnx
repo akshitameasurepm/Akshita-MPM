@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="securityservice.API/securityservice.API.csproj" Id="38b8ce12-b631-4619-880c-944d5c82fdb1" />
+  <Project Path="securityservice.Application/securityservice.Application.csproj" />
+  <Project Path="securityservice.Domain/securityservice.Domain.csproj" />
+  <Project Path="securityservice.Infrastructure/securityservice.Infrastructure.csproj" />
+</Solution>

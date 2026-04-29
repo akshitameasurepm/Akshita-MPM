@@ -47,3 +47,4 @@ frontend/build
 
 # Logs
 *.log
+/backend/gateway/Gateway/.github

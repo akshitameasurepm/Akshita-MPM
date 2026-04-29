@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="patientservice.API/patientservice.API.csproj" Id="ca19791f-edd1-4236-8b6d-3c0067278537" />
+  <Project Path="patientservice.Application/patientservice.Application.csproj" />
+  <Project Path="patientservice.Domain/patientservice.Domain.csproj" />
+  <Project Path="patientservice.Infrastructure/patientservice.Infrastructure.csproj" />
+</Solution>
