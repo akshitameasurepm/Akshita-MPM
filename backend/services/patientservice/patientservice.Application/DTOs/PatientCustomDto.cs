@@ -40,5 +40,6 @@ namespace patientservice.Application.DTOs
         public string FuSourceNameList { get; set; } = string.Empty;
         public string PtZoneList { get; set; } = string.Empty;
         public int SequenceNumber { get; set; }
+        public int TotalCount { get; set; }
     }
 }

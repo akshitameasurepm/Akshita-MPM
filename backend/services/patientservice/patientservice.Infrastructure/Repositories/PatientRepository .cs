@@ -73,6 +73,7 @@ namespace patientservice.Infrastructure.Repositories
             SupervisorName = reader.IsDBNull("SupervisorName") ? "" : reader.GetString("SupervisorName"),
             CaseManager = reader.IsDBNull("CaseManager") ? "" : reader.GetString("CaseManager"),
             FundingSourceName = reader.IsDBNull("FundingSourceName") ? "" : reader.GetString("FundingSourceName"),
+            TotalCount= reader.IsDBNull("TotalCount") ? 0 : reader.GetInt32("TotalCount")
         };
     }
 }
