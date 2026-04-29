@@ -2,6 +2,8 @@ import React from "react";
 import MainHeader from "./components/layout/MainHeader";
 import Sidebar from "./components/layout/Sidebar";
 import ClientListPage from "./components/clientList/ClientListPage";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const App: React.FC = () => {
   return (
@@ -28,6 +30,12 @@ const App: React.FC = () => {
           <ClientListPage />
         </main>
       </div>
+
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        theme="colored"   
+      />
     </div>
   );
 };
