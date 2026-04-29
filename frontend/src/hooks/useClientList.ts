@@ -4,36 +4,36 @@ import { clientService } from "../services/clientService";
 /* ── Types ─────────────────────────────────────────── */
 
 export type ColumnKey =
-  | "id"
+  | "tempPatientId"
   | "lastName"
   | "firstName"
   | "phone"
-  | "fundingSource"
-  | "supervisor"
+  | "fundingSourceName"
+  | "supervisorName"
   | "caseManager"
-  | "language"
-  | "status"
-  | "zone"
+  | "patientLanguage"
+  | "clientStatus"
+  | "patientZone"
   | "color" 
   | "action" ;
 
 export type DataColumnKey = Exclude<ColumnKey, "action">;
 
 export interface Client {
-  id: string;
+  tempPatientId: string;
   firstName: string;
   lastName: string;
   caseManager: string;
-  language: string;
-  supervisor: string;
+  patientLanguage: string;
+  supervisorName: string;
   color: string;
-  fundingSource: string;
+  fundingSourceName: string;
   intakeFilledOut: string;
   momPhone: string;
   parentPresent: string;
   phone: string;
-  status: string;
-  zone: string;
+  clientStatus: string;
+  patientZone: string;
 }
 
 export type FilterCondition = "starts" | "contains";
@@ -116,7 +116,7 @@ export function useClientList() {
 
     if (clientIdSearch.trim()) {
       data = data.filter((c) =>
-        c.id.toLowerCase().includes(clientIdSearch.toLowerCase())
+        c.tempPatientId.toLowerCase().includes(clientIdSearch.toLowerCase())
       );
     }
 
@@ -130,7 +130,7 @@ export function useClientList() {
     }
 
     if (clientTypeFilter === "inactive") {
-      data = data.filter((c) => c.status === "Inactive");
+      data = data.filter((c) => c.clientStatus === "Inactive");
     }
 
     Object.entries(columnFilters).forEach(([col, filter]) => {
@@ -212,23 +212,23 @@ export function useClientList() {
 
   const exportToExcel = useCallback(() => {
     const headers = [
-    "id",
+    "tempPatientId",
   "lastName",
   "firstName",
    "phone",
-  "fundingSource",
-  "supervisor",
+  "fundingSourceName",
+  "supervisorName",
   "caseManager",
-  "language",
-  "status",
-  "zone",
+  "patientLanguage",
+  "clientStatus",
+  "patientZone",
   "color" ,
   "action" 
     ];
     const rows = filtered.map((c) => [
-      c.id, c.firstName, c.lastName, c.phone, c.fundingSource,
-      c.supervisor, c.caseManager, c.language, c.status,
-      c.zone, c.color,"",
+      c.tempPatientId, c.firstName, c.lastName, c.phone, c.fundingSourceName,
+      c.supervisorName, c.caseManager, c.patientLanguage, c.clientStatus,
+      c.patientZone, c.color,"",
     ]);
     const csv  = [headers, ...rows].map((r) => r.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });

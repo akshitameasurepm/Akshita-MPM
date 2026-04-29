@@ -4,16 +4,16 @@ import { ColumnFilter, Client } from "../../hooks/useClientList";
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 export type ColumnKey =
-  | "id"
+  | "tempPatientId"
   | "lastName"
   | "firstName"
   | "phone"
-  | "fundingSource"
-  | "supervisor"
+  | "fundingSourceName"
+  | "supervisorName"
   | "caseManager"
-  | "language"
-  | "status"
-  | "zone"
+  | "patientLanguage"
+  | "clientStatus"
+  | "patientZone"
   | "color" 
   | "action" ;
 
@@ -30,16 +30,16 @@ export type DataColumnKey = Exclude<ColumnKey, "action">;
 /* ── Column definitions ─────────────────────────────────────────────────── */
 
 export const COLUMNS: Column[] = [
-  { key: "id",             label: "Client Id",        filterable: false },
+  { key: "tempPatientId",             label: "Client Id",        filterable: false },
   { key: "lastName",       label: "Last Name",        filterable: true  },
   { key: "firstName",      label: "First Name",       filterable: true  },
   { key: "phone",          label: "Phone",            filterable: true  },
-  { key: "fundingSource",  label: "Funding Source",   filterable: true  }, 
-  { key: "supervisor",     label: "Supervisor",       filterable: true  }, 
+  { key: "fundingSourceName",  label: "Funding Source",   filterable: true  }, 
+  { key: "supervisorName",     label: "Supervisor",       filterable: true  }, 
   { key: "caseManager",    label: "Case Manager",     filterable: true  },
-  { key: "language",       label: "Language",         filterable: true  },
-  { key: "status",         label: "Status",           filterable: true  },
-  { key: "zone",           label: "Zone",             filterable: true  },
+  { key: "patientLanguage",       label: "Language",         filterable: true  },
+  { key: "clientStatus",         label: "Status",           filterable: true  },
+  { key: "patientZone",           label: "Zone",             filterable: true  },
   { key: "color",          label: "Color",            filterable: false },
   { key: "action",         label: "Action",           filterable: false },
 
@@ -57,7 +57,7 @@ const FilterIcon: React.FC = () => (
 
 /* ── Sub Components ────────────────────────────────────────────────────── */
 
-const StatusBadge: React.FC<{ status?: Client["status"] }> = ({ status }) => {
+const StatusBadge: React.FC<{ status?: Client["clientStatus"] }> = ({ status }) => {
   if (!status) return <span>—</span>;
   const cls =
     status === "Active"   ? "badge badge-active"   :
@@ -66,7 +66,7 @@ const StatusBadge: React.FC<{ status?: Client["status"] }> = ({ status }) => {
   return <span className={cls}>{status}</span>;
 };
 
-const ActionButtons: React.FC<{ clientId: Client["id"] }> = ({ clientId }) => (
+const ActionButtons: React.FC<{ clientId: Client["tempPatientId"] }> = ({ clientId }) => (
   <div className="action-icons">
     <button
       className="action-btn-calender"
@@ -85,11 +85,11 @@ const ActionButtons: React.FC<{ clientId: Client["id"] }> = ({ clientId }) => (
 
 const CellValue: React.FC<{ col: Column; client: Client }> = ({ col, client }) => {
   switch (col.key) {
-    case "status":
-      return <StatusBadge status={client.status} />;
+    case "clientStatus":
+      return <StatusBadge status={client.clientStatus} />;
 
     case "action":
-      return <ActionButtons clientId={client.id} />;
+      return <ActionButtons clientId={client.tempPatientId} />;
 
     case "color":
       return client.color ? (
@@ -99,8 +99,8 @@ const CellValue: React.FC<{ col: Column; client: Client }> = ({ col, client }) =
         />
       ) : <span>—</span>;
 
-    case "id":
-      return <span className="id-link">{client.id}</span>;
+    case "tempPatientId":
+      return <span className="id-link">{client.tempPatientId}</span>;
 
     default: {
       const val = client[col.key as DataColumnKey];
@@ -220,7 +220,7 @@ const ClientTable: React.FC<ClientTableProps> = ({
           </tr>
         ) : (
           clients.map((client) => (
-            <tr key={client.id}>
+            <tr key={client.tempPatientId}>
               {COLUMNS.map((col) => (
                 <td key={col.key}>
                   <CellValue col={col} client={client} />
