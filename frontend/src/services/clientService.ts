@@ -10,7 +10,7 @@ export const clientService = {
     statusId: number,
     zoneIds: string,
     teamOnly: boolean,
-    page:number,
+    pageNumber:number,
     pageSize:number,
     signal?: AbortSignal
   ) =>
@@ -21,7 +21,7 @@ export const clientService = {
       statusId,
       zoneIds,
       teamOnly,
-      page,
+      pageNumber,
       pageSize
     }),
 

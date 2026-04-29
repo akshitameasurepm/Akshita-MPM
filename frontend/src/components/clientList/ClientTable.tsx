@@ -23,7 +23,6 @@ export type Column = {
   filterable: boolean;
 };
 
-
 export type { Client } from "../../hooks/useClientList";
 export type DataColumnKey = Exclude<ColumnKey, "action">;
 
@@ -83,7 +82,23 @@ const ActionButtons: React.FC<{ clientId: Client["tempPatientId"] }> = ({ client
   </div>
 );
 
-const CellValue: React.FC<{ col: Column; client: Client }> = ({ col, client }) => {
+// ── Link button style ──────────────────────────────
+const linkStyle: React.CSSProperties = {
+  background: "none",
+  border: "none",
+  color: "#2563eb",
+  cursor: "pointer",
+  padding: 0,
+  textDecoration: "underline",
+  fontSize: "inherit",
+  textAlign: "left",
+};
+
+const CellValue: React.FC<{
+  col: Column;
+  client: Client;
+  onClientClick: (client: Client) => void;  // ← added
+}> = ({ col, client, onClientClick }) => {
   switch (col.key) {
     case "clientStatus":
       return <StatusBadge status={client.clientStatus} />;
@@ -101,6 +116,21 @@ const CellValue: React.FC<{ col: Column; client: Client }> = ({ col, client }) =
 
     case "tempPatientId":
       return <span className="id-link">{client.tempPatientId}</span>;
+
+    // ── Link buttons ───────────────────────────────
+    case "firstName":
+      return (
+        <button style={linkStyle} onClick={() => onClientClick(client)}>
+          {client.firstName ?? "—"}
+        </button>
+      );
+
+    case "lastName":
+      return (
+        <button style={linkStyle} onClick={() => onClientClick(client)}>
+          {client.lastName ?? "—"}
+        </button>
+      );
 
     default: {
       const val = client[col.key as DataColumnKey];
@@ -156,6 +186,7 @@ type ClientTableProps = {
   clients: Client[];
   columnFilters: Partial<Record<ColumnKey, ColumnFilter>>;
   onFilterIconClick: (column: ColumnKey, rect: DOMRect) => void;
+  onClientClick: (client: Client) => void;  // ← added
   loading?: boolean;
   error?: string | null;
 };
@@ -164,15 +195,13 @@ const ClientTable: React.FC<ClientTableProps> = ({
   clients,
   columnFilters,
   onFilterIconClick,
+  onClientClick,   // ← added
   loading,
   error,
 }) => {
 
-  // ✅ Show skeleton rows while API is loading
   if (loading) return <TableSkeleton />;
-
-  // ✅ Show error inside the table layout so page doesn't jump
-  if (error) return <TableError message={error} />;
+  if (error)   return <TableError message={error} />;
 
   return (
     <table className="data-table">
@@ -224,7 +253,11 @@ const ClientTable: React.FC<ClientTableProps> = ({
             <tr key={client.tempPatientId}>
               {COLUMNS.map((col) => (
                 <td key={col.key}>
-                  <CellValue col={col} client={client} />
+                  <CellValue
+                    col={col}
+                    client={client}
+                    onClientClick={onClientClick}  // ← passed down
+                  />
                 </td>
               ))}
             </tr>

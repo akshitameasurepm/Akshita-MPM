@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useState} from "react";
 import PageHeader from "../layout/PageHeader";
 import ClientListToolbar from "./ClientListToolbar";
 import ActiveFilters from "./ActiveFilters";
@@ -6,14 +6,21 @@ import ClientTable from "./ClientTable";
 import PaginationBar from "./PaginationBar";
 import ColumnFilterPopup from "./ColumnFilterPopup";
 import AddClientModal from "./AddClientModal";
-import { useClientList } from "../../hooks/useClientList";
+import { useClientList,Client } from "../../hooks/useClientList";
 
 import "../../styles/css/theme/variables.css";
 import "../../styles/css/globals.css";
 import "../../styles/css/listClients.css";
 
 const ClientListPage: React.FC = () => {
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null); 
+  const [showClientPopup, setShowClientPopup] = useState<boolean>(false);  
+  const handleClientClick = (client: Client) => { 
+        setSelectedClient(client);  
+          setShowClientPopup(true);  
+           };
   const {
+    
     loading,        // ← add this
     //error,          // ← add this
 
@@ -117,6 +124,7 @@ const ClientListPage: React.FC = () => {
                 clients={paginated}
                 columnFilters={columnFilters}
                 onFilterIconClick={openFilterPopup}
+               onClientClick={handleClientClick} 
               />
             )}
           </div>
@@ -156,6 +164,8 @@ const ClientListPage: React.FC = () => {
       />
     </div>
   );
+  
 };
+
 
 export default ClientListPage;
