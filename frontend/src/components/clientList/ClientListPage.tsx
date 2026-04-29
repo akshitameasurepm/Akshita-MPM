@@ -14,6 +14,9 @@ import "../../styles/css/listClients.css";
 
 const ClientListPage: React.FC = () => {
   const {
+    loading,        // ← add this
+    //error,          // ← add this
+
     // search
     clientIdSearch,
     setClientIdSearch,
@@ -55,7 +58,7 @@ const ClientListPage: React.FC = () => {
 
   return (
     <div className="content-wrapper">
-      {/* ── Header banner ─────────────────────────────────────────────── */}
+      {/* ── Header banner ───────────────────────────── */}
       <PageHeader
         title="Client List"
         breadcrumbs={[
@@ -86,11 +89,36 @@ const ClientListPage: React.FC = () => {
         {/* ── Table */}
         <div className="table-container card">
           <div className="tableScroll">
-            <ClientTable
-              clients={paginated}
-              columnFilters={columnFilters}
-              onFilterIconClick={openFilterPopup}
-            />
+
+            {/* ── Loading state */}
+            {loading && (
+              <p style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>
+                Loading clients…
+              </p>
+            )}
+
+            {/* ── Error state */}
+            {/* {error && (
+              <p style={{ padding: 24, textAlign: "center", color: "red" }}>
+                Failed to load: {error}
+              </p>
+            )} */}
+
+            {/* ── Table — only renders when data is ready */}
+            {/* {!loading && !error && (
+              <ClientTable
+                clients={paginated}
+                columnFilters={columnFilters}
+                onFilterIconClick={openFilterPopup}
+              />
+            )} */}
+            {!loading  && (
+              <ClientTable
+                clients={paginated}
+                columnFilters={columnFilters}
+                onFilterIconClick={openFilterPopup}
+              />
+            )}
           </div>
 
           {/* ── Pagination */}

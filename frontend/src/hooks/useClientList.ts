@@ -1,67 +1,122 @@
-import { useState, useMemo, useCallback } from "react";
-import { MOCK_CLIENTS } from "../data/ts/clients";
-import { Client, ColumnKey } from "../components/clientList/ClientTable";
-import { DataColumnKey } from "../components/clientList/ClientTable";
-/* ── Types ─────────────────────────────────────────────────────────────── */
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { clientService } from "../services/clientService";
+
+/* ── Types ─────────────────────────────────────────── */
+
+export type ColumnKey =
+  | "id"
+  | "lastName"
+  | "firstName"
+  | "phone"
+  | "fundingSource"
+  | "supervisor"
+  | "caseManager"
+  | "language"
+  | "status"
+  | "zone"
+  | "color" 
+  | "action" ;
+
+export type DataColumnKey = Exclude<ColumnKey, "action">;
+
+export interface Client {
+  id: string;
+  firstName: string;
+  lastName: string;
+  caseManager: string;
+  language: string;
+  supervisor: string;
+  color: string;
+  fundingSource: string;
+  intakeFilledOut: string;
+  momPhone: string;
+  parentPresent: string;
+  phone: string;
+  status: string;
+  zone: string;
+}
 
 export type FilterCondition = "starts" | "contains";
 
-export type ColumnFilter = {
+export interface ColumnFilter {
   condition: FilterCondition;
   value: string;
-};
+}
 
-export type ActiveFilter = {
+export type ColumnFilters = Partial<Record<DataColumnKey, ColumnFilter>>;
+
+export interface ActiveFilter {
   column: ColumnKey;
   condition: FilterCondition;
   value: string;
-};
+}
 
-export type FilterPopup = {
+export interface FilterPopup {
   column: ColumnKey;
-  anchorRect: DOMRect | null;
-} | null;
+  anchorRect: DOMRect;
+}
 
-/* ── Constants ─────────────────────────────────────────────────────────── */
+/* ── Constants ─────────────────────────────────────── */
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
-/* ── Hook ──────────────────────────────────────────────────────────────── */
+/* ── Hook ─────────────────────────────────────────── */
 
 export function useClientList() {
-  /* ── Search state ───────────────────────────────────────────────────── */
-  const [clientIdSearch, setClientIdSearch] = useState<string>("");
+
+  // ── API State ─────────────────────────────────────
+  const [allClients, setAllClients] = useState<Client[]>([]);
+  const [loading, setLoading]       = useState<boolean>(true);
+  const [error, setError]           = useState<string | null>(null);
+  // ── Search ────────────────────────────────────────
+  const [clientIdSearch, setClientIdSearch]     = useState<string>("");
   const [clientNameSearch, setClientNameSearch] = useState<string>("");
-  const [clientTypeFilter, setClientTypeFilter] =
-    useState<"inactive" | "non-billable">("non-billable");
+  const [clientTypeFilter, setClientTypeFilter] = useState<"inactive" | "non-billable">("non-billable");
 
-  /* ── Column filter popup state ──────────────────────────────────────── */
-  const [columnFilters, setColumnFilters] = useState<
-    Partial<Record<ColumnKey, ColumnFilter>>
-  >({});
+  // ── Column Filters ────────────────────────────────
+  const [columnFilters, setColumnFilters]     = useState<ColumnFilters>({});
+  const [activeFilters, setActiveFilters]     = useState<ActiveFilter[]>([]);
+  const [filterPopup, setFilterPopup]         = useState<FilterPopup | null>(null);
+  const [filterCondition, setFilterCondition] = useState<FilterCondition>("contains");
+  const [filterInput, setFilterInput]         = useState<string>("");
 
-  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
-  const [filterPopup, setFilterPopup] = useState<FilterPopup>(null);
-
-  const [filterCondition, setFilterCondition] =
-    useState<FilterCondition>("contains");
-
-  const [filterInput, setFilterInput] = useState<string>("");
-
-  /* ── Pagination ─────────────────────────────────────────────────────── */
+  // ── Pagination ────────────────────────────────────
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(20);
+  const [pageSize, setPageSize]       = useState<number>(20);
 
-  /* ── Modal ──────────────────────────────────────────────────────────── */
+  // ── Modal ─────────────────────────────────────────
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
 
-  /* ── Derived: filtered data ─────────────────────────────────────────── */
+  useEffect(() => {
+    const controller = new AbortController();
+
+    clientService.getAll( 2,      // siteId
+    702,      // employeeId
+    false,  // isInternalClient
+    4,      // statusId
+    "219,990,990,219,1367,1329,1062,42,596,1282,1137,219,990,1375,813,1122,30,626,38,1039,1368,48,1297,1227,1063,41,269,1367,1195,1136,801,1346,183,1131,1129,1064,29,182,1207,993,1206,1132,1127,47,1150,1208,1055,8,751,1322,1128,9",     // zoneIds
+    true,  // teamOnly
+    currentPage,//pagenumber
+    pageSize,//pagesize
+    controller.signal)
+      .then((data) => setAllClients(data as Client[])) 
+      .catch((err: Error) => {
+        if (err.name !== "AbortError") setError(err.message);
+      })
+      .finally(() => setLoading(false));
+
+    return () => controller.abort();
+  }, [currentPage, pageSize]);
+
+  
+
+  // ── Filtered Data ─────────────────────────────────
   const filtered = useMemo<Client[]>(() => {
-    let data = MOCK_CLIENTS as Client[];
+    let data: Client[] = allClients;
 
     if (clientIdSearch.trim()) {
       data = data.filter((c) =>
-        String(c.id).toLowerCase().includes(clientIdSearch.toLowerCase())
+        c.id.toLowerCase().includes(clientIdSearch.toLowerCase())
       );
     }
 
@@ -69,8 +124,8 @@ export function useClientList() {
       const q = clientNameSearch.toLowerCase();
       data = data.filter(
         (c) =>
-          c.firstName?.toLowerCase().includes(q) ||
-          c.lastName?.toLowerCase().includes(q)
+          c.firstName.toLowerCase().includes(q) ||
+          c.lastName.toLowerCase().includes(q)
       );
     }
 
@@ -78,27 +133,24 @@ export function useClientList() {
       data = data.filter((c) => c.status === "Inactive");
     }
 
-Object.entries(columnFilters).forEach(([col, filter]) => {
-  if (!filter?.value) return;
-  if (col === "action") return; // ✅ critical fix
-
-  const v = filter.value.toLowerCase();
-
-  data = data.filter((c) => {
-    const cellVal = String(c[col as DataColumnKey] ?? "").toLowerCase();
-
-    return filter.condition === "starts"
-      ? cellVal.startsWith(v)
-      : cellVal.includes(v);
-  });
-});
+    Object.entries(columnFilters).forEach(([col, filter]) => {
+      if (!filter?.value) return;
+      const v   = filter.value.toLowerCase();
+      const key = col as DataColumnKey;
+      data = data.filter((c) => {
+        const cellVal = String(c[key] ?? "").toLowerCase();
+        return filter.condition === "starts"
+          ? cellVal.startsWith(v)
+          : cellVal.includes(v);
+      });
+    });
 
     return data;
-  }, [clientIdSearch, clientNameSearch, clientTypeFilter, columnFilters]);
+  }, [allClients, clientIdSearch, clientNameSearch, clientTypeFilter, columnFilters]);
 
-  /* ── Pagination logic ───────────────────────────────────────────────── */
-  const totalItems = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  // ── Pagination Derived ────────────────────────────
+  const totalItems      = filtered.length;
+  const totalPages      = Math.max(1, Math.ceil(totalItems / pageSize));
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
   const paginated = useMemo<Client[]>(() => {
@@ -108,30 +160,16 @@ Object.entries(columnFilters).forEach(([col, filter]) => {
 
   const rangeLabel = useMemo<string>(() => {
     if (totalItems === 0) return "0 items";
-
     const start = (safeCurrentPage - 1) * pageSize + 1;
-    const end = Math.min(safeCurrentPage * pageSize, totalItems);
-
+    const end   = Math.min(safeCurrentPage * pageSize, totalItems);
     return `${start} - ${end} of ${totalItems} items`;
   }, [safeCurrentPage, pageSize, totalItems]);
 
-  /* ── Actions ───────────────────────────────────────────────────────── */
-
-  const clearColumnFilter = useCallback((column: ColumnKey) => {
-    setColumnFilters((prev) => {
-      const next = { ...prev };
-      delete next[column];
-      return next;
-    });
-
-    setActiveFilters((prev) => prev.filter((f) => f.column !== column));
-    setCurrentPage(1);
-  }, []);
+  // ── Actions ───────────────────────────────────────
 
   const openFilterPopup = useCallback(
     (column: ColumnKey, anchorRect: DOMRect) => {
-      const existing = columnFilters[column];
-
+     const existing = columnFilters[column as DataColumnKey]; 
       setFilterCondition(existing?.condition ?? "contains");
       setFilterInput(existing?.value ?? "");
       setFilterPopup({ column, anchorRect });
@@ -141,31 +179,28 @@ Object.entries(columnFilters).forEach(([col, filter]) => {
 
   const closeFilterPopup = useCallback(() => setFilterPopup(null), []);
 
+  const clearColumnFilter = useCallback((column: ColumnKey) => {
+    setColumnFilters((prev) => {
+      const next = { ...prev };
+     delete next[column as DataColumnKey];
+      return next;
+    });
+    setActiveFilters((prev) => prev.filter((f) => f.column !== column));
+    setCurrentPage(1);
+  }, []);
+
   const applyColumnFilter = useCallback(() => {
     if (!filterPopup) return;
-
     const { column } = filterPopup;
 
     if (filterInput.trim()) {
       setColumnFilters((prev) => ({
         ...prev,
-        [column]: {
-          condition: filterCondition,
-          value: filterInput.trim(),
-        },
+        [column]: { condition: filterCondition, value: filterInput.trim() },
       }));
-
       setActiveFilters((prev) => {
         const without = prev.filter((f) => f.column !== column);
-
-        return [
-          ...without,
-          {
-            column,
-            condition: filterCondition,
-            value: filterInput.trim(),
-          },
-        ];
+        return [...without, { column, condition: filterCondition, value: filterInput.trim() }];
       });
     } else {
       clearColumnFilter(column);
@@ -177,48 +212,57 @@ Object.entries(columnFilters).forEach(([col, filter]) => {
 
   const exportToExcel = useCallback(() => {
     const headers = [
-      "First Name", "Last Name", "Case Manager", "Client Id", "Language",
-      "Supervisor", "Action", "Allergy To Peanuts", "Color", "Funding Source",
-      "Intake Filled Out", "Mom Phone", "Parent Present", "Phone", "Status", "Zone",
+    "id",
+  "lastName",
+  "firstName",
+   "phone",
+  "fundingSource",
+  "supervisor",
+  "caseManager",
+  "language",
+  "status",
+  "zone",
+  "color" ,
+  "action" 
     ];
-
     const rows = filtered.map((c) => [
-      c.firstName, c.lastName, c.caseManager, c.id, c.language,
-      c.supervisor, "", c.allergyToPeanuts, c.color, c.fundingSource,
-      c.intakeFilledOut, c.momPhone, c.parentPresent, c.phone, c.status, c.zone,
+      c.id, c.firstName, c.lastName, c.phone, c.fundingSource,
+      c.supervisor, c.caseManager, c.language, c.status,
+      c.zone, c.color,"",
     ]);
-
-    const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
-
+    const csv  = [headers, ...rows].map((r) => r.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "clients.csv";
-    a.click();
-
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href = url; a.download = "clients.csv"; a.click();
     URL.revokeObjectURL(url);
   }, [filtered]);
 
   return {
+    loading, error,
+
+    // search
     clientIdSearch, setClientIdSearch,
     clientNameSearch, setClientNameSearch,
     clientTypeFilter, setClientTypeFilter,
 
+    // data
     paginated, totalItems, totalPages,
     safeCurrentPage, setCurrentPage,
     pageSize, setPageSize, PAGE_SIZE_OPTIONS,
     rangeLabel,
 
+    // column filter
     columnFilters, activeFilters,
     filterPopup, filterCondition, setFilterCondition,
     filterInput, setFilterInput,
     openFilterPopup, closeFilterPopup,
     applyColumnFilter, clearColumnFilter,
 
+    // modal
     showAddModal, setShowAddModal,
 
+    // actions
     exportToExcel,
   };
 }

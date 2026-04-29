@@ -1,25 +1,21 @@
 import React from "react";
-import { ColumnFilter } from "../../hooks/useClientList";
+import { ColumnFilter, Client } from "../../hooks/useClientList"; 
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 export type ColumnKey =
-  | "firstName"
-  | "lastName"
-  | "caseManager"
   | "id"
-  | "language"
-  | "supervisor"
-  | "action"
-  | "allergyToPeanuts"
-  | "color"
-  | "fundingSource"
-  | "intakeFilledOut"
-  | "momPhone"
-  | "parentPresent"
+  | "lastName"
+  | "firstName"
   | "phone"
+  | "fundingSource"
+  | "supervisor"
+  | "caseManager"
+  | "language"
   | "status"
-  | "zone";
+  | "zone"
+  | "color" 
+  | "action" ;
 
 export type Column = {
   key: ColumnKey;
@@ -27,45 +23,28 @@ export type Column = {
   filterable: boolean;
 };
 
-export type Client = {
-  id: string | number;
-  firstName?: string;
-  lastName?: string;
-  caseManager?: string;
-  language?: string;
-  supervisor?: string;
-  allergyToPeanuts?: string;
-  color?: string;
-  fundingSource?: string;
-  intakeFilledOut?: string;
-  momPhone?: string;
-  parentPresent?: string;
-  phone?: string;
-  status?: "Active" | "Inactive" | "Pending";
-  zone?: string;
-};
+
+export type { Client } from "../../hooks/useClientList";
+export type DataColumnKey = Exclude<ColumnKey, "action">;
 
 /* ── Column definitions ─────────────────────────────────────────────────── */
 
 export const COLUMNS: Column[] = [
-  { key: "firstName", label: "First Name", filterable: true },
-  { key: "lastName", label: "Last Name", filterable: true },
-  { key: "caseManager", label: "Case Manager", filterable: true },
-  { key: "id", label: "Client Id", filterable: false },
-  { key: "language", label: "Language", filterable: true },
-  { key: "supervisor", label: "Supervisor", filterable: true },
-  { key: "action", label: "Action", filterable: false },
-  { key: "allergyToPeanuts", label: "Allergy To Peanuts", filterable: true },
-  { key: "color", label: "Color", filterable: false },
-  { key: "fundingSource", label: "Funding Source", filterable: true },
-  { key: "intakeFilledOut", label: "Intake Filled Out", filterable: true },
-  { key: "momPhone", label: "Mom Phone", filterable: true },
-  { key: "parentPresent", label: "Parent Present", filterable: true },
-  { key: "phone", label: "Phone", filterable: true },
-  { key: "status", label: "Status", filterable: true },
-  { key: "zone", label: "Zone", filterable: true },
+  { key: "id",             label: "Client Id",        filterable: false },
+  { key: "lastName",       label: "Last Name",        filterable: true  },
+  { key: "firstName",      label: "First Name",       filterable: true  },
+  { key: "phone",          label: "Phone",            filterable: true  },
+  { key: "fundingSource",  label: "Funding Source",   filterable: true  }, 
+  { key: "supervisor",     label: "Supervisor",       filterable: true  }, 
+  { key: "caseManager",    label: "Case Manager",     filterable: true  },
+  { key: "language",       label: "Language",         filterable: true  },
+  { key: "status",         label: "Status",           filterable: true  },
+  { key: "zone",           label: "Zone",             filterable: true  },
+  { key: "color",          label: "Color",            filterable: false },
+  { key: "action",         label: "Action",           filterable: false },
+
 ];
-export type DataColumnKey = Exclude<ColumnKey, "action">;
+
 /* ── Icons ─────────────────────────────────────────────────────────────── */
 
 const FilterIcon: React.FC = () => (
@@ -79,34 +58,30 @@ const FilterIcon: React.FC = () => (
 /* ── Sub Components ────────────────────────────────────────────────────── */
 
 const StatusBadge: React.FC<{ status?: Client["status"] }> = ({ status }) => {
+  if (!status) return <span>—</span>;
   const cls =
-    status === "Active"
-      ? "badge badge-active"
-      : status === "Inactive"
-      ? "badge badge-inactive"
-      : "badge badge-pending";
-
+    status === "Active"   ? "badge badge-active"   :
+    status === "Inactive" ? "badge badge-inactive" :
+                            "badge badge-pending";
   return <span className={cls}>{status}</span>;
 };
 
-const ActionButtons: React.FC<{ clientId: Client["id"] }> = ({ clientId }) => {
-  return (
-    <div className="action-icons">
-      <button
-        className="action-btn-calender"
-        onClick={() => console.log("Schedule for", clientId)}
-      >
-        📅
-      </button>
-      <button
-        className="action-btn-ledger"
-        onClick={() => console.log("View files for", clientId)}
-      >
-        📁
-      </button>
-    </div>
-  );
-};
+const ActionButtons: React.FC<{ clientId: Client["id"] }> = ({ clientId }) => (
+  <div className="action-icons">
+    <button
+      className="action-btn-calender"
+      onClick={() => console.log("Schedule for", clientId)}
+    >
+      📅
+    </button>
+    <button
+      className="action-btn-ledger"
+      onClick={() => console.log("View files for", clientId)}
+    >
+      📁
+    </button>
+  </div>
+);
 
 const CellValue: React.FC<{ col: Column; client: Client }> = ({ col, client }) => {
   switch (col.key) {
@@ -117,25 +92,63 @@ const CellValue: React.FC<{ col: Column; client: Client }> = ({ col, client }) =
       return <ActionButtons clientId={client.id} />;
 
     case "color":
-      return (
+      return client.color ? (
         <div
           className="color-dot"
-          style={{
-            background: client.color,
-            width: 20,
-            height: 20,
-            borderRadius: 4,
-          }}
+          style={{ background: client.color, width: 20, height: 20, borderRadius: 4 }}
         />
-      );
+      ) : <span>—</span>;
 
     case "id":
       return <span className="id-link">{client.id}</span>;
 
-    default:
-      return <span>{client[col.key] ?? "—"}</span>;
+    default: {
+      const val = client[col.key as DataColumnKey];
+      return <span>{val ?? "—"}</span>;
+    }
   }
 };
+
+/* ── Loading / Error states ─────────────────────────────────────────────── */
+
+export const TableSkeleton: React.FC = () => (
+  <table className="data-table">
+    <thead>
+      <tr>{COLUMNS.map((col) => <th key={col.key}>{col.label}</th>)}</tr>
+    </thead>
+    <tbody>
+      {[...Array(5)].map((_, i) => (
+        <tr key={i}>
+          {COLUMNS.map((col) => (
+            <td key={col.key}>
+              <div style={{
+                height: 16, borderRadius: 4,
+                background: "#e5e7eb",
+                animation: "pulse 1.5s ease-in-out infinite",
+                width: col.key === "action" ? 60 : "80%",
+              }} />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+export const TableError: React.FC<{ message: string }> = ({ message }) => (
+  <table className="data-table">
+    <thead>
+      <tr>{COLUMNS.map((col) => <th key={col.key}>{col.label}</th>)}</tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td colSpan={COLUMNS.length} style={{ textAlign: "center", color: "red", padding: 24 }}>
+          Failed to load data: {message}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+);
 
 /* ── Main Component ────────────────────────────────────────────────────── */
 
@@ -143,13 +156,24 @@ type ClientTableProps = {
   clients: Client[];
   columnFilters: Partial<Record<ColumnKey, ColumnFilter>>;
   onFilterIconClick: (column: ColumnKey, rect: DOMRect) => void;
+  loading?: boolean;
+  error?: string | null;
 };
 
 const ClientTable: React.FC<ClientTableProps> = ({
   clients,
   columnFilters,
   onFilterIconClick,
+  loading,
+  error,
 }) => {
+
+  // ✅ Show skeleton rows while API is loading
+  if (loading) return <TableSkeleton />;
+
+  // ✅ Show error inside the table layout so page doesn't jump
+  if (error) return <TableError message={error} />;
+
   return (
     <table className="data-table">
       <thead>
@@ -159,7 +183,6 @@ const ClientTable: React.FC<ClientTableProps> = ({
               {col.filterable ? (
                 <div className="th-content">
                   <span>{col.label}</span>
-
                   <div
                     className={`filter-icon-wrapper flex-center${
                       columnFilters[col.key] ? " filter-active" : ""
@@ -191,7 +214,7 @@ const ClientTable: React.FC<ClientTableProps> = ({
       <tbody>
         {clients.length === 0 ? (
           <tr>
-            <td colSpan={COLUMNS.length} style={{ textAlign: "center" }}>
+            <td colSpan={COLUMNS.length} style={{ textAlign: "center", padding: 24 }}>
               No clients found
             </td>
           </tr>
