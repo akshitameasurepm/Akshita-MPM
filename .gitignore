@@ -48,3 +48,4 @@ frontend/build
 # Logs
 *.log
 /backend/gateway/Gateway/.github
+/backend/gateway/.github
