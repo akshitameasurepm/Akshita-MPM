@@ -49,4 +49,3 @@ frontend/build
 *.log
 /backend/gateway/Gateway/.github
 /backend/gateway/.github
-node_modules/
