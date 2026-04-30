@@ -188,6 +188,7 @@ const ClientTable: React.FC<ClientTableProps> = ({
                       columnFilters[col.key] ? " filter-active" : ""
                     }`}
                     onClick={(e: React.MouseEvent<HTMLDivElement>) => {
+                      e.stopPropagation();
                       const rect = e.currentTarget.getBoundingClientRect();
                       onFilterIconClick(col.key, rect);
                     }}

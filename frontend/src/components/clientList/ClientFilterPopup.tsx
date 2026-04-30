@@ -1,11 +1,8 @@
 import React, { useEffect, useRef } from "react";
+import { FilterPopup, FilterCondition } from "../../hooks/useClientList";
+import { ColumnKey } from "./ClientTable";
 
-type FilterCondition = "starts" | "contains";
-
-type FilterPopup = {
-  column: string;
-  anchorRect: DOMRect | null;
-};
+/* ── Types ─────────────────────────────────────────────────────────────── */
 
 type ColumnFilterPopupProps = {
   filterPopup: FilterPopup | null;
@@ -14,14 +11,13 @@ type ColumnFilterPopupProps = {
   filterInput: string;
   setFilterInput: (value: string) => void;
   onApply: () => void;
-  onClear: (column: string) => void;
+  onClear: (column: ColumnKey) => void;
   onClose: () => void;
 };
 
 /**
  * ColumnFilterPopup
  * Floating popup for per-column filtering (contains / starts with).
- * Positioned relative to the clicked filter icon via anchorRect.
  */
 const ColumnFilterPopup: React.FC<ColumnFilterPopupProps> = ({
   filterPopup,
@@ -35,23 +31,31 @@ const ColumnFilterPopup: React.FC<ColumnFilterPopupProps> = ({
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
 
-  // Close on outside click
+  // Close on outside click.
+  // The setTimeout delay is critical: without it, the same click event that
+  // opens the popup bubbles up to document and immediately closes it again.
   useEffect(() => {
     if (!filterPopup) return;
 
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      if (!ref.current) return;
+      if (!ref.current.contains(e.target as Node)) {
         onClose();
       }
     };
 
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    const timeout = setTimeout(() => {
+      document.addEventListener("click", handler);
+    }, 0);
+
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("click", handler);
+    };
   }, [filterPopup, onClose]);
 
   if (!filterPopup) return null;
 
-  // Position below the anchor icon
   const { anchorRect } = filterPopup;
 
   const style: React.CSSProperties = {
@@ -95,7 +99,9 @@ const ColumnFilterPopup: React.FC<ColumnFilterPopupProps> = ({
           className="filter-input"
           placeholder="Type to filter..."
           value={filterInput}
-          onChange={(e) => setFilterInput(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setFilterInput(e.target.value)
+          }
           onKeyDown={handleKeyDown}
           autoFocus
         />

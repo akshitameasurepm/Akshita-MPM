@@ -5,7 +5,18 @@
 }
 
 
+.filter-header
 
+ {
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+    /* margin-bottom: 10px; */
+    color: var(--black);
+    border-bottom: 1px solid var(--gray-300);
+    border-radius: 12px 12px 0 0;
+    background: #f4f8fa;
+    padding: var(--space-3);
+}
 /* RIGHT */
 .toolbar-right {
   display: flex;
@@ -295,20 +306,20 @@
   align-items: end;
 }
 
+
 .status-title {
   dispinputlay: none;
 }
 
 
 .column-filter-popup {
-  position: absolute;
+  /* position & display are controlled by React (position:fixed, rendered conditionally) */
   width: 220px;
   background: #fff;
   border-radius: 12px;
   border: 1px solid var(--gray-300);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  display: none;
-  z-index: 999;
+  z-index: 9999;
 }
 
 
@@ -338,7 +349,14 @@
   gap: 8px;
   margin-top: 10px;
 }
-
+.filter-input {
+    margin-top: var(--space-2);
+    padding: 6px var(--space-3);
+    border: 1px solid var(--gray-300);
+    color: #374151;
+    border-radius: 10px;
+    background-color: #f4f8fa;
+}
 .column-filter-actions button {
   flex: 1;
   display: flex;
@@ -360,7 +378,9 @@
 
 /* Pills */
 .active-filters {
-  display: none;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .active-filters.show {
@@ -406,7 +426,11 @@
 
   .custom-select-box {
     width: 100% !important;
+    position: relative;
+    background: #f5f5f5;
+    border-radius: 10px;
   }
+
 
   .pagination-page-size {
     width: auto !important;

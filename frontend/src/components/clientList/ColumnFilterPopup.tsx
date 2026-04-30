@@ -41,8 +41,8 @@ const ColumnFilterPopup: React.FC<ColumnFilterPopupProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("click", handler);
+    return () => document.removeEventListener("click", handler);
   }, [filterPopup, onClose]);
 
   if (!filterPopup) return null;
