@@ -103,7 +103,6 @@ const ClientListToolbar: React.FC<ClientListToolbarProps> = ({
 
         {/* Status radio group */}
         <div className="status-filter flex gap-3">
-          <span className="status-title">Status</span>
           <div className="flex gap-14 radio-grid">
             <label>
               <input
